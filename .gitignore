@@ -1,0 +1,14 @@
+# Cacher les fichiers de config
+config.js
+
+# Cacher les fichiers d'environnement
+.env
+.env.local
+.env.*.local
+
+# Cacher les fichiers système
+.DS_Store
+Thumbs.db
+
+# Cacher les dossiers de dépendances (si tu en as)
+node_modules/

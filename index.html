@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📅 Let's do something my love</title>
+
+    <!-- EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        font-size: 28px;
+        color: #2d3748;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .subtitle {
+        color: #718096;
+        font-size: 14px;
+        margin-bottom: 28px;
+      }
+
+      /* Activities */
+      .activities-section {
+        margin-bottom: 28px;
+      }
+
+      .section-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 12px;
+        font-size: 16px;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        margin-bottom: 6px;
+        border-radius: 12px;
+        transition: background 0.2s;
+        cursor: pointer;
+      }
+
+      .activity-item:hover {
+        background: #f7fafc;
+      }
+
+      .activity-item input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: #667eea;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .activity-item label {
+        font-size: 16px;
+        color: #2d3748;
+        cursor: pointer;
+        flex: 1;
+      }
+
+      .activity-item input[type="checkbox"]:checked + label {
+        text-decoration: line-through;
+        color: #a0aec0;
+      }
+
+      .add-activity {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .add-activity input {
+        flex: 1;
+        padding: 10px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.2s;
+      }
+
+      .add-activity input:focus {
+        border-color: #667eea;
+      }
+
+      .btn-add {
+        padding: 10px 18px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: background 0.2s;
+      }
+
+      .btn-add:hover {
+        background: #5a67d8;
+      }
+
+      /* Calendar */
+      .calendar-section {
+        margin-bottom: 28px;
+      }
+
+      .calendar-section input[type="date"] {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 16px;
+        outline: none;
+        transition: border 0.2s;
+        font-family: inherit;
+      }
+
+      .calendar-section input[type="date"]:focus {
+        border-color: #667eea;
+      }
+
+      /* Note */
+      .note-section {
+        margin-bottom: 28px;
+      }
+
+      .note-section textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 14px;
+        outline: none;
+        transition: border 0.2s;
+        font-family: inherit;
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      .note-section textarea:focus {
+        border-color: #667eea;
+      }
+
+      /* Send button */
+      .btn-send {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .btn-send:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-send:active {
+        transform: translateY(0);
+      }
+
+      .btn-send:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      #status {
+        margin-top: 16px;
+        padding: 12px;
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 500;
+        display: none;
+      }
+
+      #status.success {
+        display: block;
+        background: #c6f6d5;
+        color: #22543d;
+      }
+
+      #status.error {
+        display: block;
+        background: #fed7d7;
+        color: #9b2c2c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>📅 Date Planner</h1>
+      <p class="subtitle">Plan your perfect date night ✨</p>
+
+      <!-- Activities -->
+      <div class="activities-section">
+        <div class="section-title">🎯 Activities</div>
+
+        <div class="activity-item">
+          <input type="checkbox" id="act1" />
+          <label for="act1">🎬 Watch a movie / TV show</label>
+        </div>
+        <div class="activity-item">
+          <input type="checkbox" id="act2" />
+          <label for="act2">🎮 Play video games together</label>
+        </div>
+        <div class="activity-item">
+          <input type="checkbox" id="act3" />
+          <label for="act3">📖 Reading session (parallel reading)</label>
+        </div>
+        <div class="activity-item">
+          <input type="checkbox" id="act4" />
+          <label for="act4">🎵 Virtual concert / DJ set</label>
+        </div>
+        <div class="activity-item">
+          <input type="checkbox" id="act5" />
+          <label for="act5">🍳 Cook the same meal together (video call)</label>
+        </div>
+        <div class="activity-item">
+          <input type="checkbox" id="act6" />
+          <label for="act6">🧩 Online puzzle / trivia games</label>
+        </div>
+        <div class="activity-item">
+          <input type="checkbox" id="act7" />
+          <label for="act7">🎨 Virtual art / drawing session</label>
+        </div>
+
+        <div class="add-activity">
+          <input
+            type="text"
+            id="newActivity"
+            placeholder="Add a custom activity..."
+          />
+          <button class="btn-add" onclick="addActivity()">+</button>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div class="calendar-section">
+        <div class="section-title">📆 Date & Time</div>
+        <input type="date" id="datePicker" />
+      </div>
+
+      <!-- Note -->
+      <div class="note-section">
+        <div class="section-title">📝 Note</div>
+        <textarea id="note" placeholder="Add a little note..."></textarea>
+      </div>
+
+      <!-- Send -->
+      <button class="btn-send" id="sendBtn" onclick="sendPlan()">
+        ✉️ Send Proposal
+      </button>
+
+      <div id="status"></div>
+    </div>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
