@@ -1,29 +1,65 @@
 // app.js
 // ════════════════════════════════════════
-// 1. EMAILJS CONFIGURATION (avec variables d'environnement)
+// 1. EMAILJS CONFIGURATION
 // ════════════════════════════════════════
 
-// Détecter si on est en développement ou production
+// Détecter l'environnement
 const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
-// Configuration selon l'environnement
+// ⚠️ Configuration selon l'environnement
+// En dev : on utilise les valeurs en dur
+// En prod : on essaie de récupérer depuis les variables Vercel (via l'API ou un fichier)
 const EMAILJS_CONFIG = {
-    userID: isDev 
-        ? 'OTjHq_JQWbK-GO8ad'  // Tes clés en local (à garder pour le dev)
-        : process.env.EMAILJS_USER_ID,    // Clés de Vercel en prod
-    serviceID: isDev
-        ? 'service_unqif7p'
-        : process.env.EMAILJS_SERVICE_ID,
-    templateID: isDev
-        ? 'template_44wgy04'
-        : process.env.EMAILJS_TEMPLATE_ID,
+    // En développement (localhost)
+    userID: isDev ? 'OTjHq_JQWbK-GO8ad' : null,
+    serviceID: isDev ? 'service_unqif7p' : null,
+    templateID: isDev ? 'template_44wgy04' : null,
 };
 
-// Initialize EmailJS
-emailjs.init(EMAILJS_CONFIG.userID);
+// ════════════════════════════════════════
+// 2. CHARGER LA CONFIG DEPUIS VERCEL (si en prod)
+// ════════════════════════════════════════
+
+async function loadConfig() {
+    if (isDev) {
+        // En dev, on utilise la config locale
+        console.log('📝 Mode développement : utilisation des clés locales');
+        emailjs.init(EMAILJS_CONFIG.userID);
+        return;
+    }
+
+    // En production, on récupère la config depuis l'API Vercel
+    try {
+        console.log('🌐 Mode production : chargement de la configuration...');
+        
+        // Appel à une API interne (que tu vas créer)
+        const response = await fetch('/api/config');
+        const config = await response.json();
+        
+        EMAILJS_CONFIG.userID = config.EMAILJS_USER_ID;
+        EMAILJS_CONFIG.serviceID = config.EMAILJS_SERVICE_ID;
+        EMAILJS_CONFIG.templateID = config.EMAILJS_TEMPLATE_ID;
+        
+        console.log('✅ Configuration chargée depuis Vercel');
+        emailjs.init(EMAILJS_CONFIG.userID);
+    } catch (error) {
+        console.error('❌ Erreur lors du chargement de la config :', error);
+        // Fallback : essayer les variables d'environnement (si disponibles)
+        try {
+            EMAILJS_CONFIG.userID = process.env.EMAILJS_USER_ID;
+            EMAILJS_CONFIG.serviceID = process.env.EMAILJS_SERVICE_ID;
+            EMAILJS_CONFIG.templateID = process.env.EMAILJS_TEMPLATE_ID;
+            emailjs.init(EMAILJS_CONFIG.userID);
+        } catch (e) {
+            console.error('❌ Aucune configuration disponible');
+            document.getElementById('status').textContent = '❌ Erreur de configuration';
+            document.getElementById('status').style.display = 'block';
+        }
+    }
+}
 
 // ════════════════════════════════════════
-// 2. FONCTIONS (le reste ne change pas)
+// 3. FONCTIONS
 // ════════════════════════════════════════
 
 // Ajouter une activité
@@ -57,6 +93,14 @@ document.getElementById('newActivity').addEventListener('keypress', (e) => {
 function sendPlan() {
     const btn = document.getElementById('sendBtn');
     const status = document.getElementById('status');
+
+    // Vérifier que la config est chargée
+    if (!EMAILJS_CONFIG.userID || !EMAILJS_CONFIG.serviceID || !EMAILJS_CONFIG.templateID) {
+        status.className = 'error';
+        status.textContent = '❌ Configuration non chargée. Recharge la page.';
+        status.style.display = 'block';
+        return;
+    }
 
     btn.disabled = true;
     btn.textContent = '⏳ Sending...';
@@ -115,12 +159,12 @@ Sent from Date Planner ✨
         note: note,
     };
 
-    // DEBUG: Afficher la config dans la console
-    console.log('📤 Envoi avec config :', {
-        userID: EMAILJS_CONFIG.userID ? 'Définie ✅' : 'Manquante ❌',
-        serviceID: EMAILJS_CONFIG.serviceID ? 'Définie ✅' : 'Manquante ❌',
-        templateID: EMAILJS_CONFIG.templateID ? 'Définie ✅' : 'Manquante ❌',
-        isDev: isDev
+    // DEBUG
+    console.log('📤 Envoi des paramètres :', templateParams);
+    console.log('🔑 Config utilisée :', {
+        userID: EMAILJS_CONFIG.userID ? '✅' : '❌',
+        serviceID: EMAILJS_CONFIG.serviceID ? '✅' : '❌',
+        templateID: EMAILJS_CONFIG.templateID ? '✅' : '❌'
     });
 
     // 6. Envoyer via EmailJS
@@ -151,7 +195,7 @@ Sent from Date Planner ✨
 }
 
 // ════════════════════════════════════════
-// 3. DATE PAR DÉFAUT
+// 4. DATE PAR DÉFAUT
 // ════════════════════════════════════════
 (function setDefaultDate() {
     const today = new Date();
@@ -161,4 +205,15 @@ Sent from Date Planner ✨
     document.getElementById('datePicker').value = `${year}-${month}-${day}`;
 })();
 
-console.log('🚀 App chargée ! Environnement :', isDev ? 'Développement (local)' : 'Production (Vercel)');
+// ════════════════════════════════════════
+// 5. INITIALISATION AU CHARGEMENT
+// ════════════════════════════════════════
+console.log('🚀 Chargement de l\'application...');
+
+// Charger la configuration
+loadConfig().then(() => {
+    console.log('✅ App prête !');
+    console.log('📌 Environnement :', isDev ? 'Développement' : 'Production');
+}).catch((err) => {
+    console.error('❌ Erreur d\'initialisation :', err);
+});

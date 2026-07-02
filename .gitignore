@@ -1,11 +1,11 @@
-# Cacher les fichiers d'environnement
+# Fichiers de config
+config.js
 .env
 .env.local
-.env.*.local
 
-# Cacher les fichiers système
+# Système
 .DS_Store
-Thumbs.db
-
-# Cacher les dossiers de dépendances (si tu en as)
 node_modules/
+
+# Ne pas ignorer l'API
+!api/config.js
