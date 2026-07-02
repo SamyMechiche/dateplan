@@ -1,18 +1,29 @@
 // app.js
 // ════════════════════════════════════════
-// 1. EMAILJS CONFIGURATION (depuis config.js)
+// 1. EMAILJS CONFIGURATION (avec variables d'environnement)
 // ════════════════════════════════════════
+
+// Détecter si on est en développement ou production
+const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+// Configuration selon l'environnement
 const EMAILJS_CONFIG = {
-    userID: CONFIG.EMAILJS_USER_ID,
-    serviceID: CONFIG.EMAILJS_SERVICE_ID,
-    templateID: CONFIG.EMAILJS_TEMPLATE_ID,
+    userID: isDev 
+        ? 'OTjHq_JQWbK-GO8ad'  // Tes clés en local (à garder pour le dev)
+        : process.env.EMAILJS_USER_ID,    // Clés de Vercel en prod
+    serviceID: isDev
+        ? 'service_unqif7p'
+        : process.env.EMAILJS_SERVICE_ID,
+    templateID: isDev
+        ? 'template_44wgy04'
+        : process.env.EMAILJS_TEMPLATE_ID,
 };
 
 // Initialize EmailJS
 emailjs.init(EMAILJS_CONFIG.userID);
 
 // ════════════════════════════════════════
-// 2. FONCTIONS
+// 2. FONCTIONS (le reste ne change pas)
 // ════════════════════════════════════════
 
 // Ajouter une activité
@@ -104,13 +115,22 @@ Sent from Date Planner ✨
         note: note,
     };
 
+    // DEBUG: Afficher la config dans la console
+    console.log('📤 Envoi avec config :', {
+        userID: EMAILJS_CONFIG.userID ? 'Définie ✅' : 'Manquante ❌',
+        serviceID: EMAILJS_CONFIG.serviceID ? 'Définie ✅' : 'Manquante ❌',
+        templateID: EMAILJS_CONFIG.templateID ? 'Définie ✅' : 'Manquante ❌',
+        isDev: isDev
+    });
+
     // 6. Envoyer via EmailJS
     emailjs.send(
         EMAILJS_CONFIG.serviceID,
         EMAILJS_CONFIG.templateID,
         templateParams
     )
-    .then(() => {
+    .then((response) => {
+        console.log('✅ Succès !', response);
         status.className = 'success';
         status.textContent = '✅ Proposal sent successfully! 📨';
         status.style.display = 'block';
@@ -118,9 +138,12 @@ Sent from Date Planner ✨
         btn.textContent = '✉️ Send Proposal';
     })
     .catch((err) => {
-        console.error('EmailJS Error:', err);
+        console.error('❌ Erreur :', err);
+        console.error('Status :', err.status);
+        console.error('Texte :', err.text);
+        
         status.className = 'error';
-        status.textContent = '❌ Failed to send. Check your EmailJS config.';
+        status.textContent = `❌ Error ${err.status}: ${err.text || err.message}`;
         status.style.display = 'block';
         btn.disabled = false;
         btn.textContent = '✉️ Send Proposal';
@@ -138,4 +161,4 @@ Sent from Date Planner ✨
     document.getElementById('datePicker').value = `${year}-${month}-${day}`;
 })();
 
-console.log('🚀 App chargée avec EmailJS !');
+console.log('🚀 App chargée ! Environnement :', isDev ? 'Développement (local)' : 'Production (Vercel)');

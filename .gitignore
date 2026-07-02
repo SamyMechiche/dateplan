@@ -1,6 +1,3 @@
-# Cacher les fichiers de config
-config.js
-
 # Cacher les fichiers d'environnement
 .env
 .env.local
